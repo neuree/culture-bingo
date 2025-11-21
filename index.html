@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Culture Bingo - Pemain</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .bingo-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .bingo-cell {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bingo-cell:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .bingo-cell.marked {
+            background: #48bb78;
+        }
+
+        .bingo-cell.marked::after {
+            content: '✓';
+            position: absolute;
+            font-size: 60px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .reset-btn {
+            padding: 15px 40px;
+            background: #e53e3e;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            display: block;
+            margin: 20px auto 0;
+            transition: all 0.3s;
+        }
+
+        .reset-btn:hover {
+            background: #c53030;
+            transform: scale(1.05);
+        }
+
+        .bingo-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            padding: 40px 60px;
+            border-radius: 20px;
+            font-size: 48px;
+            font-weight: bold;
+            z-index: 1000;
+            animation: bingo-popup 0.5s ease-out;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+
+        @keyframes bingo-popup {
+            0% {
+                transform: translate(-50%, -50%) scale(0);
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            position: absolute;
+            animation: confetti-fall 3s linear forwards;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .instruction {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Culture Bingo</h1>
+        
+        <div class="instruction">
+            Klik kotak jika kamu bisa menjawab pertanyaannya!
+        </div>
+
+        <div class="bingo-grid" id="bingoGrid"></div>
+
+        <button class="reset-btn" onclick="resetGame()">🔄 Reset Game</button>
+    </div>
+
+    <script>
+        const questions = [
+  "Name one traditional food from any country.",
+  "Say a greeting in any language other than English.",
+  "Do you enjoy learning about different cultures?",
+  "Have you ever attended a cultural festival?",
+  "Do you like trying traditional dishes from other countries?",
+  "Have you ever worn traditional clothing?",
+  "Do you know a traditional dance from any culture?",
+  "Can you speak more than one language?",
+  "Do you enjoy watching movies from other countries?",
+  "Have you ever visited a historical landmark?",
+  "Do you enjoy listening to traditional or folk music?",
+  "Have you ever tasted a traditional drink from another culture?",
+  "Do you know any cultural superstitions?",
+  "Do you enjoy learning foreign languages?",
+  "Have you ever participated in a cultural celebration ceremony?"
+        ];
+
+        let markedCells = [];
+
+        function initBingoGrid() {
+            const grid = document.getElementById('bingoGrid');
+            grid.innerHTML = '';
+            
+            questions.forEach((question, index) => {
+                const cell = document.createElement('button');
+                cell.className = 'bingo-cell';
+                cell.textContent = question;
+                cell.onclick = () => toggleCell(index);
+                grid.appendChild(cell);
+            });
+        }
+
+        function toggleCell(index) {
+            const cells = document.querySelectorAll('.bingo-cell');
+            const cell = cells[index];
+            
+            if (markedCells.includes(index)) {
+                markedCells = markedCells.filter(i => i !== index);
+                cell.classList.remove('marked');
+            } else {
+                markedCells.push(index);
+                cell.classList.add('marked');
+                
+                if (checkBingo()) {
+                    showBingoMessage();
+                    createConfetti();
+                }
+            }
+        }
+
+        function checkBingo() {
+            const lines = [
+                // horizontal
+                [0, 1, 2, 3, 4], [5, 6, 7, 8, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19], [20, 21, 22, 23, 24],
+                // vertical
+                [0, 5, 10, 15, 20], [1, 6, 11, 16, 21], [2, 7, 12, 17, 22], [3, 8, 13, 18, 23], [4, 9, 14, 19, 24],
+                // diagonal
+                [0, 6, 12, 18, 24], [4, 8, 12, 16, 20]
+            ];
+
+            return lines.some(line => 
+                line.every(index => markedCells.includes(index))
+            );
+        }
+
+        function showBingoMessage() {
+            const message = document.createElement('div');
+            message.className = 'bingo-message';
+            message.textContent = '🎉 BINGO! 🎉';
+            document.body.appendChild(message);
+
+            setTimeout(() => {
+                message.remove();
+            }, 3000);
+        }
+
+        function createConfetti() {
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+            
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.top = '-10px';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.width = (Math.random() * 10 + 5) + 'px';
+                    confetti.style.height = (Math.random() * 10 + 5) + 'px';
+                    confetti.style.position = 'fixed';
+                    confetti.style.zIndex = '9999';
+                    document.body.appendChild(confetti);
+
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 30);
+            }
+        }
+
+        function resetGame() {
+            markedCells = [];
+            const cells = document.querySelectorAll('.bingo-cell');
+            cells.forEach(cell => cell.classList.remove('marked'));
+        }
+
+        // Initialize game
+        initBingoGrid();
+    </script>
+</body>
+</html>
