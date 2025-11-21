@@ -18,13 +18,13 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 20px;
+            padding: 10px;
         }
 
         .container {
             background: white;
             border-radius: 20px;
-            padding: 40px;
+            padding: 20px;
             box-shadow: 0 20px 60px rgba(0,0,0,0.3);
             max-width: 600px;
             width: 100%;
@@ -33,33 +33,64 @@
         h1 {
             text-align: center;
             color: #667eea;
-            margin-bottom: 30px;
-            font-size: 2.5em;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+        }
+
+        @media (min-width: 768px) {
+            body {
+                padding: 20px;
+            }
+            
+            .container {
+                padding: 40px;
+            }
+            
+            h1 {
+                margin-bottom: 30px;
+                font-size: 2.5em;
+            }
         }
 
         .bingo-grid {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
-            gap: 10px;
-            margin-top: 30px;
+            gap: 5px;
+            margin-top: 15px;
+        }
+
+        @media (min-width: 768px) {
+            .bingo-grid {
+                gap: 10px;
+                margin-top: 30px;
+            }
         }
 
         .bingo-cell {
             aspect-ratio: 1;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             border: none;
-            border-radius: 15px;
+            border-radius: 8px;
             color: white;
-            font-size: 12px;
+            font-size: 9px;
             cursor: pointer;
             transition: all 0.3s;
-            padding: 10px;
+            padding: 5px;
             display: flex;
             align-items: center;
             justify-content: center;
             text-align: center;
             position: relative;
             overflow: hidden;
+            line-height: 1.2;
+        }
+
+        @media (min-width: 768px) {
+            .bingo-cell {
+                border-radius: 15px;
+                font-size: 12px;
+                padding: 10px;
+            }
         }
 
         .bingo-cell:hover {
@@ -74,9 +105,15 @@
         .bingo-cell.marked::after {
             content: '✓';
             position: absolute;
-            font-size: 60px;
+            font-size: 40px;
             color: white;
             font-weight: bold;
+        }
+
+        @media (min-width: 768px) {
+            .bingo-cell.marked::after {
+                font-size: 60px;
+            }
         }
 
         .reset-btn {
@@ -104,13 +141,20 @@
             transform: translate(-50%, -50%);
             background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
             color: white;
-            padding: 40px 60px;
+            padding: 30px 40px;
             border-radius: 20px;
-            font-size: 48px;
+            font-size: 32px;
             font-weight: bold;
             z-index: 1000;
             animation: bingo-popup 0.5s ease-out;
             box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+
+        @media (min-width: 768px) {
+            .bingo-message {
+                padding: 40px 60px;
+                font-size: 48px;
+            }
         }
 
         @keyframes bingo-popup {
@@ -143,8 +187,15 @@
         .instruction {
             text-align: center;
             color: #718096;
-            margin-bottom: 20px;
-            font-size: 16px;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        @media (min-width: 768px) {
+            .instruction {
+                margin-bottom: 20px;
+                font-size: 16px;
+            }
         }
     </style>
 </head>
@@ -163,6 +214,7 @@
 
     <script>
         const questions = [
+            
   "Name one traditional food from any country.",
   "Say a greeting in any language other than English.",
   "Do you enjoy learning about different cultures?",
@@ -172,12 +224,24 @@
   "Do you know a traditional dance from any culture?",
   "Can you speak more than one language?",
   "Do you enjoy watching movies from other countries?",
-  "Have you ever visited a historical landmark?",
+  "Have you ever visited a famous cultural landmark?",
   "Do you enjoy listening to traditional or folk music?",
   "Have you ever tasted a traditional drink from another culture?",
   "Do you know any cultural superstitions?",
   "Do you enjoy learning foreign languages?",
-  "Have you ever participated in a cultural celebration ceremony?"
+  "Have you ever participated in a cultural celebration ceremony?",
+  "Have you ever learned a traditional craft or art?",
+  "Do you enjoy reading stories or myths from other cultures?",
+  "Have you ever tried a traditional game from another country?",
+  "Do you know a famous festival that uses traditional costumes?",
+  "Have you ever tried cooking a traditional foreign dish?",
+  "Do you enjoy exploring different cultural fashion styles?",
+  "Have you ever bought a souvenir related to a culture?",
+  "Do you know a cultural symbol from another country?",
+  "Have you ever talked to someone from another culture?",
+  "Do you enjoy watching travel or culture documentaries?"
+
+
         ];
 
         let markedCells = [];
@@ -231,7 +295,7 @@
         function showBingoMessage() {
             const message = document.createElement('div');
             message.className = 'bingo-message';
-            message.textContent = '🎉 BINGO! 🎉';
+            message.textContent = '🎉BINGO!🎉';
             document.body.appendChild(message);
 
             setTimeout(() => {
